@@ -1,5 +1,6 @@
 package lol.simeon.invy.commands
 
+import dev.triumphteam.cmd.bukkit.annotation.Permission
 import dev.triumphteam.cmd.core.annotations.Command
 import dev.triumphteam.cmd.core.annotations.Suggestion
 import lol.simeon.invy.Invy
@@ -15,6 +16,7 @@ class InvyCommand(val instance: Invy) {
     val miniMessage: MiniMessage = MiniMessage.miniMessage()
 
     @Command
+    @Permission("invy.use")
     fun handleBase(player: Player) {
         val message = miniMessage.deserialize(
             """
@@ -27,6 +29,7 @@ class InvyCommand(val instance: Invy) {
     }
 
     @Command("inventory", alias = ["inv"])
+    @Permission("invy.invsee")
     fun handleInventory(player: Player, @Suggestion("invy") target: String) {
         val message = miniMessage.deserialize(
             "<green>Opening inventory of <bold>$target</bold>...</green>"
@@ -39,6 +42,7 @@ class InvyCommand(val instance: Invy) {
     }
 
     @Command("enderchest", alias = ["ec"])
+    @Permission("invy.ec")
     fun handleEnderChest(player: Player, @Suggestion("invy") target: String) {
         val message = miniMessage.deserialize(
             "<green>Opening ender chest of <bold>$target</bold>...</green>"

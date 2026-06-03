@@ -21,11 +21,8 @@ class OfflineAccessor {
         val level = server.server.overworld()
         val profile = GameProfile(uuid, name ?: uuid.toString().take(16))
 
-        // ClientInformation brauchst du hier nur, damit createPlayer läuft.
-        // In Mojang mappings heißt das "ClientInformation".
         val clientInfo = ClientInformation.createDefault()
 
-        // Erstellt einen ServerPlayer, ohne ihn "einloggen" zu lassen.
         return ServerPlayer(
             server.server,
             level,
@@ -34,10 +31,6 @@ class OfflineAccessor {
         )
     }
 
-    /**
-     * Lädt Playerdaten von Disk in einen "offline" ServerPlayer.
-     * Gibt null zurück, wenn er nicht ladbar ist.
-     */
     private fun loadOfflinePlayerData(p: ServerPlayer): Boolean {
         if (Bukkit.getPlayer(p.uuid)?.hasPlayedBefore() == false) {
             return false

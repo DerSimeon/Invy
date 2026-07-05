@@ -1,4 +1,5 @@
 import proguard.gradle.ProGuardTask
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import xyz.jpenilla.runpaper.task.RunServer
 
 plugins {
@@ -23,6 +24,28 @@ dependencies {
     paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
     implementation(libs.stdlib)
     implementation(libs.triumph)
+
+    testImplementation(kotlin("test"))
+    testImplementation(libs.testify.junit)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+kotlin {
+    jvmToolchain(21)
+
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+    }
+}
+
+val java21Compiler = javaToolchains.compilerFor {
+    languageVersion.set(JavaLanguageVersion.of(21))
 }
 
 configure<SourceSetContainer> {
@@ -39,18 +62,38 @@ tasks.register<ProGuardTask>("obfuscateJar") {
     injars(tasks.shadowJar.get().archiveFile)
     outjars(layout.buildDirectory.file("libs/${project.name}-${project.version}-obf.jar"))
 
-    libraryjars("${System.getProperty("java.home")}/jmods/java.base.jmod")
-    libraryjars(configurations.compileClasspath.get().files)
+    libraryjars(
+        mapOf("jarfilter" to "!**.jar", "filter" to "!module-info.class"),
+        java21Compiler.map { it.metadata.installationPath.file("jmods/java.base.jmod").asFile }
+    )
+    val proguardLibraryJars = configurations.compileClasspath.get().filter { file ->
+        file.extension != "jmod" && "${File.separator}jmods${File.separator}" !in file.path
+    }
+    libraryjars(proguardLibraryJars)
 
     configuration("proguard.pro")
+}
+
+tasks.named("proguard") {
+    enabled = false
+}
+
+tasks.withType<ProGuardTask>().configureEach {
+    notCompatibleWithConfigurationCache("The ProGuard Gradle task captures project state.")
 }
 
 tasks.build {
     dependsOn("obfuscateJar")
 }
 
-tasks.withType<RunServer> {
+tasks.test {
+    useJUnitPlatform()
     dependsOn(tasks.named<ProGuardTask>("obfuscateJar"))
+    systemProperty("testify.realTests", providers.gradleProperty("testify.realTests").orElse("false").get())
+}
+
+tasks.withType<RunServer> {
+    dependsOn("obfuscateJar")
     val buildPath = project.layout.buildDirectory.file("libs/${project.name}-${project.version}-obf.jar").get().asFile.absolutePath
     pluginJars(buildPath)
 }

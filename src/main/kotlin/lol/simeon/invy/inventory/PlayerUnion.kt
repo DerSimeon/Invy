@@ -21,14 +21,19 @@ class PlayerUnion(val offlinePlayer: OfflinePlayer, val onlinePlayer: Player?) {
     companion object {
 
         fun byUuid(uuid: UUID): PlayerUnion {
-            val offlinePlayer = Bukkit.getOfflinePlayer(uuid)
+            val onlinePlayer = Bukkit.getPlayer(uuid)
+            val offlinePlayer = onlinePlayer ?: Bukkit.getOfflinePlayer(uuid)
 
-            return PlayerUnion(offlinePlayer, offlinePlayer.player)
+            return PlayerUnion(offlinePlayer, onlinePlayer)
         }
 
         fun byName(name: String): PlayerUnion {
-            val offlinePlayer = Bukkit.getOfflinePlayer(name)
-            return PlayerUnion(offlinePlayer, offlinePlayer.player)
+            val onlinePlayer = Bukkit.getOnlinePlayers().firstOrNull {
+                it.name.equals(name, ignoreCase = true)
+            }
+            val offlinePlayer = onlinePlayer ?: Bukkit.getOfflinePlayer(name)
+
+            return PlayerUnion(offlinePlayer, onlinePlayer)
         }
     }
 }

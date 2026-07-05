@@ -18,7 +18,7 @@ class InventoryManager(val instance: Invy) {
         if (playerUnion.isOnline()) {
             openOnlineEnderChest(playerUnion.onlinePlayer!!, viewer)
         } else {
-            openOfflineEnderChest(playerUnion.offlinePlayer.player!!, viewer)
+            openOfflineEnderChest(playerUnion.offlinePlayer, viewer)
         }
     }
 

@@ -7,6 +7,7 @@ gremlin = "0.0.9"
 userdev = "2.0.0-beta.19"
 triumph = "2.0.0-BETA-4"
 proguard = "1.7.0"
+testify = "1.1.2"
 
 [plugins]
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
@@ -20,3 +21,4 @@ proguard = { id = "com.scalified.plugins.gradle.proguard", version.ref = "progua
 [libraries]
 stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 triumph = { module = "dev.triumphteam:triumph-cmd-bukkit", version.ref = "triumph" }
+testify-junit = { module = "lol.simeon:testify-junit", version.ref = "testify" }
